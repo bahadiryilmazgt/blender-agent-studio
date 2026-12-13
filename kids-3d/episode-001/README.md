@@ -18,6 +18,7 @@ Bu klasördeki her şey `scripts/build_episode.py` tarafından prosedürel olara
 | `scripts/encode_video.sh` | FFmpeg ile H.264 MP4 + kritik kare kontak sayfası | izlenir |
 | `notes/brief_and_shots.md` | Brief, teslim sözleşmesi, plan listesi, kritik kareler | izlenir |
 | `notes/review_log.md` | Bulunan hatalar, nedenleri ve düzeltmeler | izlenir |
+| `notes/motion_review.md` | Hareket sözleşmesi, fazlar, ölçülen sonuçlar | izlenir |
 | `notes/work_state.md` | Çalışma durumu ve kanıt yolları | izlenir |
 | `notes/build_report.json`, `notes/check_report.json` | Son derleme ve kontrol çıktıları | izlenir |
 | `blend/panda_episode_001.blend` | Düzenlenebilir sahne (Blender 5.2 LTS) | yerel (`*.blend` repo'da yok sayılır) |
@@ -75,3 +76,21 @@ Zaman çizelgesindeki marker'lar kamerayı değiştirir: `Shot1_Wide` (1–100),
 `Shot2_Push` (101–216), `Shot3_Wave` (217–360). Her kamera bir `*_Target`
 boşluğuna Track-To ile bakar ve odak, pandanın kafasındaki `CAM_Focus_Panda`
 boşluğunu izler.
+
+## Sahne ve görünüm
+
+- Çevre koleksiyonları: `ENV_Ground` (Geometry Nodes ile çimen yamaları ve
+  çiçek dağıtımı; yoğunluk zemin öznitelikleri `grass_density`,
+  `grass_height`, `flower_density` ile kontrol edilir), `ENV_Trees`,
+  `ENV_Bushes`, `ENV_Bamboo`, `ENV_Rocks`, `ENV_Hills`, `ENV_Clouds`,
+  `ENV_Butterflies` (pandanın arkasında uçan iki kelebek; `BFLY_*` boşluğunun
+  ölçeği = `BUTTERFLY_SCALE`).
+- Işıklar: `LGT_Sun_Key` (sıcak güneş), `LGT_Area_Fill`, `LGT_Area_Rim`,
+  `LGT_Area_FaceFill`; gökyüzü `WORLD_PastelSky` gradyanı.
+- Renk yönetimi: **Khronos PBR Neutral**, pozlama −0.5 (`VIEW_TRANSFORM`,
+  `EXPOSURE`). AgX pastel yeşilleri soldurduğu için ön izleme incelemesinden
+  sonra değiştirildi (`notes/review_log.md`, P2).
+- Render: Cycles CPU, 12 örnek (adaptif 0.05) + OpenImageDenoise, Fast GI,
+  hareket bulanıklığı 0.45. 4 çekirdekli CPU'da 1080p ≈ 24–34 sn/kare; iki
+  süreç (`--start 1 --end 180 --threads 2` ve `--start 181 --end 360
+  --threads 2`) paralel çalıştırılabilir.

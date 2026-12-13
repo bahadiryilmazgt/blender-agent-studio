@@ -107,6 +107,8 @@ def main():
                 "duration_s": (scene.frame_end - scene.frame_start + 1) / (r.fps / r.fps_base),
                 "resolution": [r.resolution_x, r.resolution_y, r.resolution_percentage],
                 "engine": r.engine, "markers": markers,
+                "view_transform": scene.view_settings.view_transform, "look": scene.view_settings.look,
+                "exposure": round(scene.view_settings.exposure, 3),
                 "cameras": sorted(o.name for o in scene.objects if o.type == "CAMERA")}
     report["settings"] = settings
     report["checks"]["settings"] = {

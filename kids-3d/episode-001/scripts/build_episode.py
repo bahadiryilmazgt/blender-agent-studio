@@ -68,7 +68,11 @@ HORIZON = (0.72, 0.85, 0.99)
 SKY_MID = (0.42, 0.66, 0.96)
 SKY_TOP = (0.22, 0.46, 0.90)
 HAZE = (0.68, 0.81, 0.97)
-LOOK = "AgX - Punchy"
+# Khronos PBR Neutral keeps authored base colours saturated (AgX desaturated the
+# pastel greens to ~0.25 saturation in the preview; see notes/review_log.md R3).
+VIEW_TRANSFORM = "Khronos PBR Neutral"
+EXPOSURE = -0.5
+BUTTERFLY_SCALE = 1.8      # storybook scale so the wings read at 1080p
 
 REPORT = {"warnings": []}
 
@@ -1092,7 +1096,9 @@ def animate_panda(arm_obj, ball_rest, report):
             h_arm = C @ h_rel
             paw_target = ball_center + contacts[side] * (BALL_RADIUS + PAW_RADIUS - 0.004)
             wrist_target = paw_target - h_arm * PAW_CENTER_ON_HAND
-            pole = Vector((1.0 * s, 0.10, -0.12))
+            # elbows out and slightly forward/up: keeps the inner forearm off the
+            # round belly at contact (review A7; was (1, 0.10, -0.12) -> 2.2 cm overlap)
+            pole = Vector((1.0 * s, -0.15, 0.05))
             u, fo, ext = two_bone_ik(shoulder, wrist_target, l1, l2, pole)
             inv = C.inverted()
             result[side] = ((inv @ u), (inv @ fo), h_rel, ext)
@@ -1505,8 +1511,8 @@ def build_environment(root_coll, report):
 
     # trees, bushes, bamboo, rocks, distant hills, clouds
     trunk_mat = haze_material("MAT_Tree_Trunk", (0.50, 0.34, 0.24), roughness=0.8)
-    leaf_mats = [haze_material(f"MAT_Tree_Leaves{k}", c, roughness=0.7, sheen=0.3)
-                 for k, c in enumerate(((0.32, 0.66, 0.34), (0.45, 0.74, 0.36), (0.30, 0.60, 0.42)))]
+    leaf_mats = [haze_material(f"MAT_Tree_Leaves{k}", c, roughness=0.7, sheen=0.15)
+                 for k, c in enumerate(((0.30, 0.64, 0.22), (0.47, 0.73, 0.24), (0.25, 0.58, 0.28)))]
     tree_spots = [(-7.5, 8.5, 1.25), (-3.8, 12.5, 1.5), (3.2, 11.0, 1.35), (8.5, 7.5, 1.15),
                   (13.0, 15.0, 1.6), (-12.0, 5.0, 1.4), (-17.0, 15.5, 1.8), (19.0, 4.5, 1.5),
                   (-11.5, -2.5, 1.2), (-15.5, 0.5, 1.5), (-9.5, 11.5, 1.0), (6.0, 18.0, 1.7),
@@ -1707,16 +1713,16 @@ def configure_render(scene):
     scene.render.use_motion_blur = True
     scene.render.motion_blur_shutter = 0.45
     scene.render.film_transparent = False
-    scene.view_settings.view_transform = "AgX"
-    for wanted in (LOOK, LOOK.replace("AgX - ", "")):
-        try:   # looks are dynamic OCIO items: assign and keep the first that sticks
-            scene.view_settings.look = wanted
-            break
-        except TypeError:
-            continue
-    else:
-        REPORT["warnings"].append(f"look {LOOK!r} unavailable")
-    scene.view_settings.exposure = -0.2
+    try:   # view transforms are dynamic OCIO items: fall back to AgX if missing
+        scene.view_settings.view_transform = VIEW_TRANSFORM
+    except TypeError:
+        scene.view_settings.view_transform = "AgX"
+        REPORT["warnings"].append(f"view transform {VIEW_TRANSFORM!r} unavailable, used AgX")
+    try:
+        scene.view_settings.look = "None"
+    except TypeError:
+        pass
+    scene.view_settings.exposure = EXPOSURE
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.color_depth = "8"
@@ -1743,6 +1749,7 @@ def build_butterflies(coll):
         wing_mat = principled(f"MAT_{name}_Wing", color, roughness=0.5, subsurface=0.15)
         root = bpy.data.objects.new(name, None)
         root.empty_display_size = 0.05
+        root.scale = (BUTTERFLY_SCALE,) * 3
         coll.objects.link(root)
         body = make_object(f"{name}_Body", ellipsoid_mesh(f"{name}_Body", (0.0045, 0.020, 0.0045), 12, 8),
                            coll, body_mat, subsurf=1)

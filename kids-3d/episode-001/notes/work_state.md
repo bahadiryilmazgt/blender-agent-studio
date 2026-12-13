@@ -15,10 +15,11 @@
 
 ## Accepted decisions
 
-- Cycles CPU, AgX + "AgX - Punchy", exposure −0.35.
+- Cycles CPU, view transform Khronos PBR Neutral (look None), exposure −0.5.
+  AgX was replaced after the preview review (P2 in `review_log.md`).
 - Final quality: 1920×1080, 12 spp adaptive (0.05), OIDN (albedo+normal,
   accurate prefilter), Fast GI (replace, 1 AO bounce), motion blur 0.45.
-  Measured ≈ 24 s/frame steady state on this machine.
+  Measured ≈ 24–34 s/frame on this machine (34 s for a cold single frame).
 - Preview quality: 640×360, 8 spp.
 - Ball Ø 50 cm; rest position solved by IK (≈ 88 % arm extension at contact).
 
@@ -31,11 +32,14 @@
 | Test stills | `evidence/stills_v1/` |
 | Numeric checks | `notes/check_report.json` |
 | Preview frames / video | `renders/preview/frames/`, `output/panda_episode_001_preview_640x360.mp4` |
+| Preview review strips / stills | scratch only; findings in `notes/review_log.md` (P1–P4) |
+| Final frames / video | `renders/final/frames/`, `output/panda_episode_001_1080p.mp4` |
 
 ## Known open items
 
-- A7: inner-elbow/chest overlap ≈ 2.2 cm at frames 146–148 (hidden side); verify in preview.
+- None blocking. All 11 numeric checks pass.
 
 ## Next action
 
-Review preview video + contact sheet, fix defects, re-run checks, render final.
+Final 1080p render (2 processes × 2 threads), encode with `scripts/encode_video.sh`,
+verify with ffprobe and the final contact sheet.
