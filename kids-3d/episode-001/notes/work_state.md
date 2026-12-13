@@ -28,18 +28,36 @@
 | Item | Path |
 | --- | --- |
 | Setup check | `bun run doctor` output (temporary folder) |
-| Model multiview (v1) | `evidence/model_v1/contact_sheet.png` |
+| Model multiview (v1, before M1–M3) | `evidence/model_v1/contact_sheet.png` |
+| Model multiview (final character) | `evidence/model_final/contact_sheet.png` |
 | Test stills | `evidence/stills_v1/` |
 | Numeric checks | `notes/check_report.json` |
 | Preview frames / video | `renders/preview/frames/`, `output/panda_episode_001_preview_640x360.mp4` |
 | Preview review strips / stills | scratch only; findings in `notes/review_log.md` (P1–P4) |
 | Final frames / video | `renders/final/frames/`, `output/panda_episode_001_1080p.mp4` |
+| Final contact sheet (frames 20…352, labelled) | `evidence/final_contact_sheet.png` |
+
+## Final delivery (verified)
+
+- `output/panda_episode_001_1080p.mp4`: H.264 High, yuv420p, 1920×1080 (16:9),
+  24/1 fps, 360 frames, 15.000 s, ~17.9 Mb/s, 33.5 MB, no audio stream; full
+  decode with `ffmpeg -f null` is clean.
+- All 360 PNG frames decode at 1920×1080.
+- Luma flicker check (signalstats YAVG): within-shot frame-to-frame change
+  ≤ 0.86 / 255 (largest during the hops, i.e. real motion).
+- Render: 2 processes × 2 threads, ≈ 23.5 s/frame combined (45–62 s per frame
+  per process). The first run stopped at the session's 2-hour background limit
+  with 302 valid frames; the remaining 58 (154–180, 330–360) were rendered by
+  re-running `render_sequence.py`, which skips finished frames.
+- The preview MP4 is kept as rendered before the review fixes (old look, no
+  butterflies) as evidence of the preview step.
 
 ## Known open items
 
 - None blocking. All 11 numeric checks pass.
+- Not in scope for this episode: sound, voice and music (per brief).
 
 ## Next action
 
-Final 1080p render (2 processes × 2 threads), encode with `scripts/encode_video.sh`,
-verify with ffprobe and the final contact sheet.
+None for episode 001. To change the film: edit `scripts/build_episode.py`,
+rebuild, run `check_scene.py`, render preview, then final.
