@@ -1,0 +1,79 @@
+{
+  "warnings": [],
+  "blender": "5.2.5 LTS",
+  "ball_rest_y_from_ik": -0.521462947130044,
+  "push_ik": [
+    {
+      "frame": 148,
+      "side": "L",
+      "extension": 0.88
+    },
+    {
+      "frame": 148,
+      "side": "R",
+      "extension": 0.88
+    },
+    {
+      "frame": 149,
+      "side": "L",
+      "extension": 0.8626
+    },
+    {
+      "frame": 149,
+      "side": "R",
+      "extension": 0.8626
+    },
+    {
+      "frame": 150,
+      "side": "L",
+      "extension": 0.8698
+    },
+    {
+      "frame": 150,
+      "side": "R",
+      "extension": 0.8698
+    },
+    {
+      "frame": 151,
+      "side": "L",
+      "extension": 0.8982
+    },
+    {
+      "frame": 151,
+      "side": "R",
+      "extension": 0.8982
+    },
+    {
+      "frame": 152,
+      "side": "L",
+      "extension": 0.9508
+    },
+    {
+      "frame": 152,
+      "side": "R",
+      "extension": 0.9508
+    },
+    {
+      "frame": 153,
+      "side": "L",
+      "extension": 1.0548
+    },
+    {
+      "frame": 153,
+      "side": "R",
+      "extension": 1.0548
+    }
+  ],
+  "ball_rest": [
+    0.0,
+    -0.5214629173278809,
+    0.25
+  ],
+  "ball_release_speed_mps": 1.056,
+  "ball_final": [
+    0.0,
+    -2.8617348670959473,
+    0.25
+  ],
+  "build_seconds": 1.49
+}
